@@ -1,1 +1,39 @@
 
+
+name: Распаковка YDA4NIIIK LIVE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить файлы
+        uses: actions/checkout@v4
+
+      - name: Распаковать проект
+        run: |
+          ZIP="YDA4NIIIK_LIVE_v0.3.0_SERVER_FULL.zip"
+          if [ ! -f "$ZIP" ]; then
+            echo "Архив не найден: $ZIP"
+            ls -la
+            exit 1
+          fi
+          mkdir /tmp/yda
+          unzip -q "$ZIP" -d /tmp/yda
+          cp -a /tmp/yda/YDA4NIIIK_LIVE_Service/. .
+          rm "$ZIP"
+
+      - name: Сохранить файлы
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Распаковать YDA4NIIIK LIVE" || echo "Нет изменений"
+          git push
